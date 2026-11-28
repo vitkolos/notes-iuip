@@ -108,20 +108,21 @@
 
 ## Influence Modeling
 
-- common properties of influence modeling methods
-	- directed graph
-	- in the beginning, each node is either active or inactive
-	- a node that is activated can activate its neighboring nodes
-	- an active node cannot be deactivated
-- linear threshold model (LTM)
-	- focuses on the receivers
-	- each node $v$ chooses a threshold $\theta_v$ randomly from $U(0,1)$
-	- nodes whose proportion of active neighbors is $\geq\theta_v$ become active
-- independent cascade model (ICM)
-	- focuses on the senders
-	- a node $w$ that gets activated at step $t$ tries to activate each of its neighbors
-	- for each neighboring node $v\in N(w)$, the activation succeeds with probability $p_{w,v}$
-		- if it succeeds, $v$ becomes active at step $t+1$
+- influence modeling methods
+	- common properties
+		- directed graph
+		- in the beginning, each node is either active or inactive
+		- a node that is activated can activate its neighboring nodes
+		- an active node cannot be deactivated
+	- linear threshold model (LTM)
+		- focuses on the receivers
+		- each node $v$ chooses a threshold $\theta_v$ randomly from $U(0,1)$
+		- nodes whose proportion of active neighbors is $\geq\theta_v$ become active
+	- independent cascade model (ICM)
+		- focuses on the senders
+		- a node $w$ that gets activated at step $t$ tries to activate each of its neighbors
+		- for each neighboring node $v\in N(w)$, the activation succeeds with probability $p_{w,v}$
+			- if it succeeds, $v$ becomes active at step $t+1$
 - influence maximization
 	- given a network $(V,E)$ and a parameter $k$, which $k$ nodes should be selected to be in the activation set $B$ in order to maximize the influence in terms of active nodes at the end?
 	- $\sigma(B)$ … the expected number of nodes that can be influenced by $B$
@@ -143,21 +144,22 @@
 		- homophily – individual characteristics lead to social connections
 		- influence – social connections affect individual characteristics
 		- confounding – there are external influences from the environment having effect on both the individual characteristics and the social connections
+- social influence detection
 	- we can detect influence if we know the evolution of the characteristics in time (the user activity log)
-		- simplification: we consider each node to be either active or inactive
-		- the probability of one node being active is a logistic function of the number of his active friends
-			- $\ln(\frac{p(x)}{1-p(x)})=\alpha\ln(x+1)+\beta$
-			- $x$ … number of active friends
-		- likelihood of activation at time $t$ is $\prod_a p(a)^{Y_{a,t}}(1-p(a))^{N_{a,t}}$
-			- $Y_{a,t}$ is the number of nodes with $a$ active friends that became active at time point $t$
-			- $N_{a,t}$ is the number of nodes with $„$ active friends that stayed inactive at time $t$
-		- we get the likelihood of the whole sequence if we multiply the likelihoods of all steps
-		- we can find parameters $\alpha,\beta$ that maximize the likelihood
-			- $\alpha$ measures the correlation between the nodes
-		- shuffle test
-			- if influence does not play a role, the timing of activation should be independent of the timing of other nodes
-				- if we randomly shuffle the timestamps of user activities, we should obtain similar social correlation
-			- if we get a different $\alpha$ after shuffling the timestamps in the activity log, there is an evidence of influence
+	- simplification: we consider each node to be either active or inactive
+	- the probability of one node being active is a logistic function of the number of his active friends
+		- $\ln(\frac{p(x)}{1-p(x)})=\alpha\ln(x+1)+\beta$
+		- $x$ … number of active friends
+	- likelihood of activation at time $t$ is $\prod_a p(a)^{Y_{a,t}}(1-p(a))^{N_{a,t}}$
+		- $Y_{a,t}$ is the number of nodes with $a$ active friends that became active at time point $t$
+		- $N_{a,t}$ is the number of nodes with $„$ active friends that stayed inactive at time $t$
+	- we get the likelihood of the whole sequence if we multiply the likelihoods of all steps
+	- we can find parameters $\alpha,\beta$ that maximize the likelihood
+		- $\alpha$ measures the correlation between the nodes
+	- shuffle test
+		- if influence does not play a role, the timing of activation should be independent of the timing of other nodes
+			- if we randomly shuffle the timestamps of user activities, we should obtain similar social correlation
+		- if we get a different $\alpha$ after shuffling the timestamps in the activity log, there is an evidence of influence
 
 ## Homophily, Social Influence, Affiliation
 
