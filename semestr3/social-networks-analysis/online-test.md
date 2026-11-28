@@ -44,6 +44,7 @@
 - key players (how to identify them)
 	- degree centrality
 		- number of edges incident with the node
+		- in-degree / out-degree
 	- betweenness centrality
 		- number of shortest paths passing through a node divided by all shortest paths in the network
 			- for a given node $v$, calculate the number of shortest paths between nodes $i$ and $j$ that pass through $v$, and divide by all shortest paths between nodes $i$ and $j$
@@ -164,13 +165,111 @@
 ## Homophily, Social Influence, Affiliation
 
 - homophily, triadic closure
+	- homophily = tendency to relate to people with similar characteristics
+		- “Birds of a feather flock together.” / „Vrána k vráně sedá.“
+	- triadic closure
+		- when two individuals share a common friend, a friendship between the two individuals is also more likely to occur
+		- this comes from the homophily and transitivity of “having similar characteristics” → they may not be aware of the fact they share a common friend
+		- usually, it is difficult to attribute the formation of a link to a single factor
+	- homophily test
+		- actually, we test for correlation
+		- example: gender
+			- if the fraction of heterogeneous (cross-gender) edges is significantly less than $2pq$, then there is evidence for homophily
+			- $p$ … probability of a random node being male
+			- $q$ … probability of a random node being female
+			- if the network had significantly more than $2pq$ cross-gender edges → inverse homophily (consider dating)
+		- obviously, we need to take into account the fact that homophily is not the only possible explanation (see influence & confounding)
 - selection and social influence
+	- selection (~ homophily?)
+		- people tend to choose friends who are like themselves
+		- can operate at different scales and levels of intentionality
+			- you intentionally choose your friends that share some traits with you
+			- your school's population is quite homogeneous → you willy-nilly end up choosing friends similar to you
+		- mutable × immutable characteristics
+			- mutable – behaviors, beliefs, interests opinions
+			- immutable – gender, race, age, generation
+	- social influence
+		- it's the opposite of selection
+		- existing links shape people's mutable characteristics
+	- we need to perform longitudinal studies (analyze long time span) to tell them apart
 - affiliation networks
+	- we can put context into the network by showing connections to activities, companies, organizations, neighborhoods, etc.
+	- affiliation network is a bipartite graph
+	- social-affiliation network has two types of edges
+		- person to person
+		- person to affiliation/foci
+	- types of closure
+		- triadic closure – people sharing a friend become friends
+		- focal closure – people sharing an interest become friends (due to selection)
+		- membership closure – a person gets interested in their friend's interest
+	- if we have temporal data, we can estimate the probability of each types of the closure based on the number of common friends/interests
 - Schelling's model of segregation
+	- shows how global patterns of self-chosen segregation might occur because of homophily at the local level
+	- the population is formed by two types of individuals
+	- two types of agents represent immutable characteristics
+	- agents are satisfied with their location in the grid if at least $t$ of their neighbors are agents of the same type ($t$ is some constant threshold)
+	- algorithm
+		- identify all unsatisfied agents
+		- all unsatisfied agents move to a location where they are satisfied (if there's no such location, they may stay or move randomly)
+		- repeat
 - positive and negative relationships
+	- we consider networks where all pairs of nodes are connected by a positive or negative relation
+		- for $K_3$, there are four possible configurations of edges
+			- `+++` is balanced
+			- `+--` is balanced
+			- `++-` is not balanced
+			- `---` is not balanced
+		- → structural balance property: for every triangle of edges, all three are positive or exactly one is positive
+		- balance theorem: if a labeled complete graph is balanced, then either all pairs of nodes are friends, or the nodes can be divided into two rival groups $X,Y$
+		- proof
+			- if all edges are positive → OK
+			- if there is at least one edge, pick a node $A$
+				- $X:=$ friends of $A$
+				- $Y:=$ enemies of $A$
+			- any two nodes in $X$ have to be friends as they share a friend (`++` → `+++`)
+			- any two nodes in $Y$ have to be friends as they share an enemy (`--` → `+--`)
+			- any node from $X$ has to be an enemy of any node from $Y$ as they have different stances towards $A$ (`+-` → `+--`)
+		- weak structural balance property: there is no set of three nodes such that the edges among them consist of exactly two positive edges and one negative edge
+		- theorem: if a labeled complete graph is weakly balanced, then its nodes can be divided into groups of mutual friends and every two nodes belonging to different groups are enemies
+		- proof (by induction)
+			- choose $A$ and let $X$ be a set of its friends including $A$
+			- all friends of $A$ needs to be friends with each other
+			- any node $\notin X$ is an enemy of all nodes in $X$
+			- remove $X$ from the network and repeat
+	- generalizing structural balance
+		- not all pairs in a network are connected
+			- a (non-complete) graph is balanced if it can be “completed” by adding (signed) edges to form a complete graph that is balanced
+		- not all triangles must be balanced
+			- if most triangles are balanced, then the network can be approximately divided into (two?) groups
 
 ## Link Analysis
 
-- statistical measures
+- statistical measures (& eigenvector centrality)
+	- basic concepts
+		- geodesic distance between $u,v$ = length of the shortest path between $u,v$
+		- eccentricity of a vertex = maximum geodesic distance between a given node $v$ and any other in the graph
+	- actor-level measures – measures of centrality
+		- degree, valency, prestige
+			- in-degree / out-degree
+		- betweenness
+		- edge betweenness (focuses on edges instead)
+		- closeness
+		- eigenvector centrality
+			- more elaborate version of degree centrality
+			- takes the quality of connections into account
+			- $\lambda x=Ax$
+			- $\lambda$ … constant
+			- $A$ … adjacency matrix
+			- the eigenvector must be normalized
+	- network-level measures
+		- diameter – maximum eccentricity (= consider the lengths of shortest paths between any two nodes in a network, take the maximum)
+		- radius – minimum eccentricity
+		- average geodesic distance
+		- average degree
+		- reciprocity
+		- density
+		- transitivity/clustering
+			- local clustering coefficient – density of the neighborhood of a given node
+			- global clustering coefficient – average of all local coefficients
 - hubs and authorities (HITS)
 - PageRank
