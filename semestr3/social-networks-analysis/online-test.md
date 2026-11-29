@@ -272,4 +272,97 @@
 			- local clustering coefficient – density of the neighborhood of a given node
 			- global clustering coefficient – average of all local coefficients
 - hubs and authorities (HITS)
+	- hub
+		- ~ a compilation of web pages that address a specific topic
+		- a node with many outward links
+		- a good hub is a site that points to good authoritative sites
+	- autority / authoritative page
+		- a web page cited by many different hubs
+		- a node with many inward links (its relevance is measured by the number of inward links)
+		- good authoritative pages are reliable sources of information about a given topic
+	- HITS algorithm (hypertext induced topic selection)
+		- link analysis algorithm developed by Kleinberg in 1999
+		- it computes and returns 2 scores for each node in the network: the authority score and the hub score
+		- authority update rule
+			- auth(p) := sum of the hub scores of all pages pointing to page p
+			- hub(p) := sum of the authority scores of all pages pointing to page p
+		- it's computed for a set of pages corresponding to a given query $Q$ and their neighbors
+		- algorithm
+			- we initialize auth(p) := 1 and hub(p) := 1 for every p
+			- repeat $k$ times: perform the authority update rule and the hub update rule
+				- $k$ is a parameter of the algorithm (number of updates)
+			- finally, we normalize the values auth(p), hub(p)
+	- spectral analysis
+		- spectrum of a matrix = set of its eigenvalues
+		- consider adjacency matrix $M$
+			- $M_{ij}$ … indicator of a link from $i$ to $j$
+		- update rules can be rewritten like this
+			- $a:=M^T h$
+			- $h:=Ma$
+		- after step $k$
+			- $a^{(k)}=(M^TM)^{k-1}M^T h^{(0)}$
+			- $h^{(k)}=(MM^T)^k h^{(0)}$
+		- there are normalizing constants $c,d$ s.t. $\frac{h^{(k)}}{c^k},\frac{a^{(k)}}{d^k}$ converge as $k\to\infty$
+		- $\frac{h^{(k)}}{c^k}$ converges to the limit $h^{(*)}$ if the direction does not change when multiplied with $MM^T$ (but the magnitude may change by a factor $c$)
+			- $(MM^T)h^{(*)}=ch^{(*)}$
+			- because $(MM^T)\frac{h^{(k)}}{c^{k}}=c\frac{h^{(k+1)}}{c^{k+1}}$
+		- so $h^{(*)}$ has to be an eigenvector of $MM^T$
+			- we have to prove that the direction of $h^{(k)}$ converges to an eigenvector of $MM^T$
+			- $MM^T$ is symmetric → is has $n$ eigenvectors and corresponding eigenvalues
+		- we find the eigenvalues by solving $\det(X-\lambda I)=0$
+		- we take the maximum eigenvalue $\lambda_1$ and find the corresponding eigenvector using $(X-\lambda_1 I)v=0$
+		- we can repeat the steps to find the rest
+			- for real symmetric matrices, all eigenvalues are real, and eigenvectors corresponding to distinct eigenvalues are orthogonal
+		- any $h^{(0)}$ can be written as a linear combination of the eigenvectors
+			- $h^{(k)}=(MM^T)^k h^{(0)}=(MM^T)^k(q_1v_1+q_2v_2+\dots+q_nv_n)$
+			- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_k}{\lambda_1})^kv_n$
+			- this converges to $q_1v_2$ for $k\to\infty$
+	- multiple roles in the network
+		- hubs – pages that play a decisive endorsement role without themselves being endorsed
+		- authorities – pages being endorsed
 - PageRank
+	- link analysis algorithm developed by Brin and Page in 1998
+	- built upon the concept of eigenvector centrality
+	- both the number of links and the importance of the linking webpages are important
+	- algorithm
+		- initialization: assign a PageRank value $1/n$ to each node and choose the number of iterations
+		- repeat $k$ times: divide the PageRank of each page by the number of its outgoing links and pass these equal shares to the pages it points to
+			- this is the *basic PageRank update rule*
+	- PageRank is a kind of “fluid”
+		- it circulates through the network
+		- it is passing from node to node across edges
+		- it is pooling at the nodes that are the most important
+	- total PageRank in the network remains constant
+		- no need to normalize
+	- there's a problem with dangling nodes (and components with inbound but no outbound edges in general)
+		- these nodes can drain the entire PageRank over time (it can never circulate back)
+		- solution: send a small fraction of PageRank to all nodes
+	- *scaled PageRank update rule* – for a constant scaling factor $s\in(0,1)$
+		- apply the *basic PageRank update rule*
+		- scale down all PageRank values by a factor of $s$
+			- the total PageRank in the network gets reduced from 1 to $s$
+		- give $\frac{1-s}n$ units of PageRank to each node
+		- this converges to an equilibrium which depends on the choice of $s$
+			- $s\in[0.8,0.9]$ in practice
+	- spectral analysis
+		- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
+			- = 1 ÷ the number of nodes that $i$ points to
+			- or zero if $i$ does not point to $j$
+		- what to do with dangling nodes
+			- remove them
+			- define $N_{ii}=1$ (?)
+			- add outgoing links to all the other nodes
+		- $r:=N^Tr$
+		- scaled PageRank
+			- $\widetilde N_{ij}:=sN_{ij}+\frac{1-s}n$
+			- $r:=\widetilde N^T r$
+		- $\widetilde N$ is not symmetric but all entries are positive so we can use the Perron's theorem
+		- Perron's theorem
+			- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
+			- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
+			- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
+	- advantages
+		- query independence
+		- it combats spamming
+		- it considers prestige/prominence
+			- according to *rank prestige*, the importance of page $i$ ($i$'s PageRank score) is the sum of the PageRank scores of all pages that point to $i$
