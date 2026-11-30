@@ -79,6 +79,7 @@
 			- $\frac{n(n-1)}2$ for an undirected graph
 			- $n(n-1)$ for a directed graph
 		- a clique has density equal to one
+		- for $n=1$, we define density to be zero
 	- clustering
 		- indicates the presence of communities
 		- node's clustering coefficient $C(i)$ measures the *density* of its neighborhood $N(i)$
