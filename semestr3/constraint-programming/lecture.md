@@ -221,3 +221,60 @@ generate and test, local search
 	- filtering rules are based on comparison of a single scheduled item $A$ and a subset $\Omega$
 		- luckily, we don't need to consider all subsets, we can use task intervals
 		- $C$ belongs in a task interval $[X,Y]$ iff $est(X)\leq est(C)\land lct(C)\leq lct(Y)$
+
+---
+
+- search + consistency
+
+---
+
+- can we spread the effort over the entire search space without spending too much time in one branch?
+- incomplete search
+	- we hope we'll find the solution faster
+	- *cutoff*
+	- restart with different parameters
+- we know the depth where the solutions are
+- algorithms
+	- bounded backtrack search
+		- we limit the number of leaves (the number of backtracks)
+	- iterative broadening
+		- limited number of alternatives (width) for each node
+		- we try a given number of alternatives for each node
+		- beware, it is still exponential
+		- after failure, we increase the width by one (and we usually also change some other parameters)
+	- depth bounded search
+		- after some depth, we don't explore alternatives, we just let the heuristics lead us
+	- credit search
+		- credit is split among available alternatives
+		- after failure, we increase credit
+		- if one branch looks promising, we may assign more credit there
+- let's have a look at our value ordering heuristics
+	- we assume our heuristic mostly suggests correct values
+	- we assume the heuristic is less reliable at the beginning of the search
+		- but backtracking assumes the heuristic was wrong at the end
+	- algorithm: minimum discrepancy search (or limited discrepancy search, LDS)
+		- discrepancy = violation of the heuristic
+		- two rules
+			- choose the path with less discrepancies
+			- choose the path with earlier discrepancies
+		- we consider a limit on the number of discrepancies (and increase it if necessary)
+	- also works for non-binary domains – two possible approaches
+	- improved LDS
+		- we consider paths with a given number of discrepancies
+		- branches with later discrepancies are explored first so that we don't need to climb up the whole search tree (these operations tend to be quite costly as we may need to modify some data structures)
+	- depth-bounded discrepancy search
+		- in one iteration, we consider depth $d$
+		- there needs to be a discrepancy at that depth
+		- up to the depth limit, we can use anything
+		- after the depth limit, we need to follow the heuristics
+- constrained optimization (WLOG minimization)
+	- constraint satisfaction optimisation problem (CSOP)
+	- branch-and-bound method
+	- uses a heuristic function (kind of)
+		- admissible heuristic for minimization satisfies $h(x)\leq f(x)$
+	- we introduce a variable $v=f(x)$
+		- the heuristic is “hidden” here
+	- when we find bound $B$, we set $v\lt B$
+		- this constraint can propagate back to the domain of the variables
+- we can use binary search and bound $v$ in a clever way
+- the proof of optimality takes time

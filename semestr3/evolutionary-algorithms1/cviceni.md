@@ -170,4 +170,12 @@
 	- zdroják je v souboru rules.py
 		- data se neškálují, ale thresholdy jsou z intervalu $[0,1]$
 	- kdybychom to pouštěli na svoje data, tak musíme zajistit správný formát dat (čísla tříd atd.)
-	- 
+- TSP křížení
+	- order crossover (OX)
+		- vlastně dvojbodové křížení
+		- zbytek doplňuju po řadě
+	- partially-mapped crossover (PMX)
+		- taky dvojbodové křížení
+		- prostředek používám jako zobrazení, které mě navádí, co tam dát
+	- edge recombination (ER)
+- nejde nám moc o to, aby byla města na stejných místech, ale aby tam byly stejné hrany

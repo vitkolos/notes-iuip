@@ -120,3 +120,20 @@
 	- lokální online prohledávání
 		- LRTA* je varianta hill climbu, z A* si bere jenom heuristiku
 - CSP
+- logické odvozování
+- příklad: hybridní wumpusový agent
+	- kombinuje logické odvozování, A\* a reaktivitu
+- chtěli bychom formální jazyk, který nám umožní reprezentovat znalosti a odvozovat z nich
+	- výroková logika je hrozně ukecaná
+	- můžu použít procedurální programovací jazyk?
+		- špatně by se nám dělala inference
+	- deklarativní přístup odděluje reprezentaci znalostí od inference
+		- neprocedurální jazyky jsou v tomhle blíže logice
+	- přirozené jazyky nemají přesnou formální sémantiku – hodí se spíš pro komunikaci než pro reprezentaci
+	- použijeme predikátovou logiku
+- funkce jako rozšíření definice konstanty? :D
+- termy
+- predikátové symboly (popisují relace)
+- kvantifikátory
+	- univerzální se obvykle používá s implikací
+- znalostní bázi někdy dáváme taky teorémy, což jsou věci, které se dají odvodit z axiomů a definic, ale chceme je cachovat
