@@ -28,3 +28,7 @@ Master of Computer Science – Artificial Intelligence ([some notes are in Engli
 - [Data Mining](semestr2/data-mining/exam.md)
 - [Data Structures 1](semestr2/data-structures1/exam.md)
 - [Evoluční robotika](semestr2/evolucni-robotika/zkouska.md)
+
+### 2026/2027
+
+- [Social Network Analysis (online test)](semestr3/social-networks-analysis/online-test.md)
