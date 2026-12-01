@@ -74,3 +74,5 @@
 
 ---
 
+- how to ensure the power iteration conditions
+	- Markov chain, web surfing
