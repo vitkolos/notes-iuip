@@ -365,5 +365,9 @@
 	- advantages
 		- query independence
 		- it combats spamming
+		- it runs offline (whereas HITS scores needs to be computed for a specific query)
 		- it considers prestige/prominence
 			- according to *rank prestige*, the importance of page $i$ ($i$'s PageRank score) is the sum of the PageRank scores of all pages that point to $i$
+			- rank prestige: $p=A^T p$
+				- $p$ … eigenvector corresponding to $\lambda=1$
+				- $A$ … (modified?) adjacency matrix
