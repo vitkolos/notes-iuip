@@ -53,3 +53,15 @@
 	- cumulative
 	- serialized
 	- diffn
+- branch and bound
+	- každý constraint program můžu zapsat jako 0-1 lineární program
+	- primal bound
+		- jdu podle heuristiky k prvnímu řešení
+		- dostanu dolní odhad (je to feasible, ale není to optimum)
+	- dual bound
+		- relaxuju podmínky
+			- např. zapomenu zbývající constraints
+			- nebo typick se dělá LP relaxace (místo ILP uvažuju LP, jde použít i pro obecné CP → dostanu vlastně pravděpodobnostní rozdělení)
+		- dostanu horní odhad (není to feasible)
+	- v každém vrcholu můžu levně získat primal a dual bounds pro ten podstrom
+		- podle toho můžu prořezávat podstromy

@@ -64,3 +64,14 @@
 	- SMT
 		- nadstavba nad SATem
 		- něco složitějšího (grafy, čísla, …) reprezentuju jako SAT
+- Minimax
+- Monte Carlo Tree Search
+- domácí úkol
+	- chceme donutit náš minimax, aby nepředpokládal, že je protivník stejně chytrý jako my
+	- když vidíme, že prohrajeme, chceme prohrát později (chceme oddálit prohru)
+	- když vidíme, že vyhrajeme, chceme vyhrát dřív
+	- outcome vrací +1, 0, -1
+	- evaluate může vracet menší/větší čísla
+	- takže outcome chceme dělit hloubkou (a násobit konstantou pro is_done?)
+	- ve hře trivial by náš algoritmus měl vždycky vybrat trojku, strom je malinký
+	- pro Cells můžeme používat ty již implementované agenty jako zdroj akcí
