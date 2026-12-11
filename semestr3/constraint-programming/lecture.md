@@ -278,3 +278,21 @@ generate and test, local search
 		- this constraint can propagate back to the domain of the variables
 - we can use binary search and bound $v$ in a clever way
 - the proof of optimality takes time
+
+## Overconstrained Problems
+
+- no feasible solution
+- we still need to find some solution
+- partial CSP
+- valued CSP
+- semiring-based CSP
+	- how well is this constraint satisfied?
+	- not at all … 0
+	- somehow … 0.3
+	- very well … 0.9
+	- perfectly … 1
+- constraint hierarchies
+	- probably could be modeled using semiring-based CSP
+	- linear ordering of symbolic preferences
+	- comparators
+	- DeltaStar

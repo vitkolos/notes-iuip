@@ -246,3 +246,26 @@
 		- we start with one random city
 		- then we select its neighbour with the fewest neighbours left
 		- ER2: take common edges first
+
+## Multiobjective Optimization
+
+- Pareto dominance
+- NSGA-II
+	- dominating fronts
+	- crowding distance
+		- for each objective, we sort the invididuals on the front
+		- we consider two neighbors of an individual and take their distance (w.r.t. this objective)
+		- → we sum the distances and get a crowding distance of each individual
+		- note that in multiple dimensions the neighbors may be different in different dimensions
+- NSGA-III
+- MOEA/D
+	- we generate a vector $\lambda$ (weights) for each individual
+	- fitness of each individual is a weighted sum of objectives
+	- each individual has a different fitness function
+		- but the lambdas uniformly cover $[0,1]^d$
+	- Chebyshev decomposition
+- how to compare algorithms
+	- dominance of individuals
+	- IGD
+	- hypervolume
+		- HypE – for more than 5 dimensions we need to esimate the volumes using Monte Carlo
