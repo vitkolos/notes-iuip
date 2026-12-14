@@ -1,6 +1,6 @@
 # Exam
 
-version 2025/2026
+requirements published on 30/12/2024
 
 ## Foundations
 
