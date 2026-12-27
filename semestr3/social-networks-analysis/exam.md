@@ -1,0 +1,377 @@
+# Exam
+
+## Introduction
+
+- six degrees of separation
+	- an experiment on the small-worlds phenomenon
+	- random people from Nebraska were asked to send a letter (via intermediaries) to a stock-broker in Boston
+	- could only send to someone whom they knew on a first-name basis
+	- among the letters that found the target, the average number of links was six
+- scale-free (SF) networks
+	- some nodes (“hubs”) have extremely many connections to other nodes
+	- most nodes have just a few connections to other nodes
+	- resilient to a random disturbance, vulnerable to coordinated attacks
+	- examples
+		- social networks: scientific collaboration (researchers co-authoring papers), Hollywood (actors starring in the same movie)
+		- biological networks: cell metabolism, protein regulatory networks
+		- internet, WWW
+	- two main mechanisms
+		- growth
+		- preferential attachment (“the rich get richer”)
+- practical applications
+	- marketing campaigns based on social networking
+	- law enforcement
+	- detection of conflicts of interest
+	- prevention of contagious diseases
+	- optimization of the structure and capacity of communication networks
+
+## Basic Concepts
+
+- network representations
+	- directed × undirected graph
+	- edge list × adjacency matrix
+	- ego network
+	- weighted edges → tie strength
+		- homophily = tendency to relate to people with similar characteristics
+		- transitivity
+			- strong ties are often transitive
+			- transitivity and homophily lead to the formation of cliques
+		- bridges = nodes and edges that connect different groups
+			- usually weak ties
+- shortest path algorithms
+	- single source: Dijkstra, Bellman-Ford (allows negative edge weights)
+	- all pairs: Dijkstra, Floyd-Warshall (allow negative edge weights), Johnson (allow negative edge weights, better for sparser graphs)
+- key players (how to identify them)
+	- degree centrality
+		- number of edges incident with the node
+		- in-degree / out-degree
+	- betweenness centrality
+		- number of shortest paths passing through a node divided by all shortest paths in the network
+			- for a given node $v$, calculate the number of shortest paths between nodes $i$ and $j$ that pass through $v$, and divide by all shortest paths between nodes $i$ and $j$
+			- sum the computed values for all node pairs $i, j$
+			- sometimes normalized such that the highest value is 1
+		- indicates nodes that are on “communication paths”
+			- helps to determine points where the network might break apart
+	- closeness centrality
+		- the reciprocal of the mean length of shortest paths from a node to all other nodes in the network (1 ÷ average number of hops needed to reach some other node)
+		- measure of reach
+		- useful when the speed of dissemination is of main concern
+	- eigenvector centrality
+		- proportional to the sum of eigenvector centralities of all nodes directly connected to the considered node
+		- a node with a high eigenvector centrality is connected to other nodes with a high eigenvector centrality
+		- similar to PageRank
+		- useful in determining who is connected to the most connected nodes
+	- sometimes, it's more useful to identify sets of key players (not only individual key players)
+- structural equivalence
+	- two actors are structurally equivalent if their positions can be swapped without modifying the overall structure of the network (~ they have the same neighbors)
+	- approximate structural equivalence can be used for hierarchical clustering of social networks
+- cohesion (reciprocity, density, clustering)
+	- cohesion = how to characterize a network's structure
+	- reciprocity
+		- ratio of the number of relations that are reciprocated (there is an edge in both directions)
+			- reciprocated relations ÷ all relations
+			- two vertices are said to be related if there is at least one edge between them
+			- makes sense only in directed graphs
+		- degree of mutuality / reciprocal exchange in networks (related to social cohesion)
+	- density
+		- number of edges ÷ total number of possible edges
+		- total number of possible edges
+			- $\frac{n(n-1)}2$ for an undirected graph
+			- $n(n-1)$ for a directed graph
+		- a clique has density equal to one
+		- for $n=1$, we define density to be zero
+	- clustering
+		- indicates the presence of communities
+		- node's clustering coefficient $C(i)$ measures the *density* of its neighborhood $N(i)$
+		- $N(i)$ … network consisting only of the nodes directly connected to $i$
+		- network clustering coefficient $C$ is the average of the individual coefficients of its nodes
+- network's diameter
+	- consider the lengths of shortest paths between any two nodes in a network, take the maximum
+	- indicates how long it will take at most to reach any node in the network
+- a small world
+	- network that looks almost random but exhibits a significantly high clustering coefficient and a relatively short average path length
+	- → nodes cluster locally and can be reached in a few steps
+	- very common in social networks because of transitivity in strong social ties and the ability of weak ties to reach across clusters
+	- *small world* networks have many clusters but also many bridges between the clusters that help shorten the average distance between nodes
+	- → six degrees of separation
+- social connections – strong and weak ties
+	- users might have thousands of friends online, but not every friendship is the same (there may be stronger and weaker ties)
+	- how to estimate the strength of ties?
+		- analyze network topology – look for bridges (→ weak ties)
+			- we may need to relax the definition – removing the bridge increases the distance (the larger the distance, the weaker the tie)
+		- neighborhood overlap
+			- the larger the overlap, the stronger is the tie
+			- overlap = $\frac{|N_i\cap N_j|}{|N_i\cup N_j|-2}$
+				- −2 to exclude $i,j$
+		- learn from profiles and interactions
+			- we can use maximum likelihood estimation
+		- learn from user activities
+			- we can learn how the users influence their friends if the user activity log is accessible (→ influence modeling, LTM / ICM)
+
+## Influence Modeling
+
+- influence modeling methods
+	- common properties
+		- directed graph
+		- in the beginning, each node is either active or inactive
+		- a node that is activated can activate its neighboring nodes
+		- an active node cannot be deactivated
+	- linear threshold model (LTM)
+		- focuses on the receivers
+		- each node $v$ chooses a threshold $\theta_v$ randomly from $U(0,1)$
+		- nodes whose proportion of active neighbors is $\geq\theta_v$ become active
+	- independent cascade model (ICM)
+		- focuses on the senders
+		- a node $w$ that gets activated at step $t$ tries to activate each of its neighbors
+		- for each neighboring node $v\in N(w)$, the activation succeeds with probability $p_{w,v}$
+			- if it succeeds, $v$ becomes active at step $t+1$
+- influence maximization
+	- given a network $(V,E)$ and a parameter $k$, which $k$ nodes should be selected to be in the activation set $B$ in order to maximize the influence in terms of active nodes at the end?
+	- $\sigma(B)$ … the expected number of nodes that can be influenced by $B$
+	- so we are trying to find $\max_{B\subseteq V: |B|\leq k}\sigma(B)$
+	- it's an NP-hard problem
+	- the greedy approach yields solutions that are 63 % of the optimal
+		- “select the node that will increase $\sigma(B)$ the most if included in $B$“
+- correlation
+	- test for correlation (example)
+		- $p$ … fraction of smokers
+		- consider that connections are independent of the smoking behavior
+		- one edge is expected to connect…
+			- two smokers with probability $p^2$
+			- two non-smokers with probability $(1-p)^2$
+			- a smoker and a non-smoker with probability $2p(1-p)$
+		- we can compute the proportion of edges between a smoker and a non-smoker in our network
+			- if it equals $2p(1-p)$, there's zero correlation
+	- social processes explaining correlation
+		- homophily – individual characteristics lead to social connections
+		- influence – social connections affect individual characteristics
+		- confounding – there are external influences from the environment having effect on both the individual characteristics and the social connections
+- social influence detection
+	- we can detect influence if we know the evolution of the characteristics in time (the user activity log)
+	- simplification: we consider each node to be either active or inactive
+	- the probability of one node being active is a logistic function of the number of his active friends
+		- $\ln(\frac{p(x)}{1-p(x)})=\alpha\ln(x+1)+\beta$
+		- $x$ … number of active friends
+	- likelihood of activation at time $t$ is $\prod_a p(a)^{Y_{a,t}}(1-p(a))^{N_{a,t}}$
+		- $Y_{a,t}$ is the number of nodes with $a$ active friends that became active at time point $t$
+		- $N_{a,t}$ is the number of nodes with $„$ active friends that stayed inactive at time $t$
+	- we get the likelihood of the whole sequence if we multiply the likelihoods of all steps
+	- we can find parameters $\alpha,\beta$ that maximize the likelihood
+		- $\alpha$ measures the correlation between the nodes
+	- shuffle test
+		- if influence does not play a role, the timing of activation should be independent of the timing of other nodes
+			- if we randomly shuffle the timestamps of user activities, we should obtain similar social correlation
+		- if we get a different $\alpha$ after shuffling the timestamps in the activity log, there is an evidence of influence
+
+## Homophily, Social Influence, Affiliation
+
+- homophily, triadic closure
+	- homophily = tendency to relate to people with similar characteristics
+		- “Birds of a feather flock together.” / „Vrána k vráně sedá.“
+	- triadic closure
+		- when two individuals share a common friend, a friendship between the two individuals is also more likely to occur
+		- this comes from the homophily and transitivity of “having similar characteristics” → they may not be aware of the fact they share a common friend
+		- usually, it is difficult to attribute the formation of a link to a single factor
+	- homophily test
+		- actually, we test for correlation
+		- example: gender
+			- if the fraction of heterogeneous (cross-gender) edges is significantly less than $2pq$, then there is evidence for homophily
+			- $p$ … probability of a random node being male
+			- $q$ … probability of a random node being female
+			- if the network had significantly more than $2pq$ cross-gender edges → inverse homophily (consider dating)
+		- obviously, we need to take into account the fact that homophily is not the only possible explanation (see influence & confounding)
+- selection and social influence
+	- selection (~ homophily?)
+		- people tend to choose friends who are like themselves
+		- can operate at different scales and levels of intentionality
+			- you intentionally choose your friends that share some traits with you
+			- your school's population is quite homogeneous → you willy-nilly end up choosing friends similar to you
+		- mutable × immutable characteristics
+			- mutable – behaviors, beliefs, interests opinions
+			- immutable – gender, race, age, generation
+	- social influence
+		- it's the opposite of selection
+		- existing links shape people's mutable characteristics
+	- we need to perform longitudinal studies (analyze long time span) to tell them apart
+- affiliation networks
+	- we can put context into the network by showing connections to activities, companies, organizations, neighborhoods, etc.
+	- affiliation network is a bipartite graph
+	- social-affiliation network has two types of edges
+		- person to person
+		- person to affiliation/foci
+	- types of closure
+		- triadic closure – people sharing a friend become friends
+		- focal closure – people sharing an interest become friends (due to selection)
+		- membership closure – a person gets interested in their friend's interest
+	- if we have temporal data, we can estimate the probability of each types of the closure based on the number of common friends/interests
+- Schelling's model of segregation
+	- shows how global patterns of self-chosen segregation might occur because of homophily at the local level
+	- the population is formed by two types of individuals
+	- two types of agents represent immutable characteristics
+	- agents are satisfied with their location in the grid if at least $t$ of their neighbors are agents of the same type ($t$ is some constant threshold)
+	- algorithm
+		- identify all unsatisfied agents
+		- all unsatisfied agents move to a location where they are satisfied (if there's no such location, they may stay or move randomly)
+		- repeat
+- positive and negative relationships
+	- we consider networks where all pairs of nodes are connected by a positive or negative relation
+		- for $K_3$, there are four possible configurations of edges
+			- `+++` is balanced
+			- `+--` is balanced
+			- `++-` is not balanced
+			- `---` is not balanced
+		- → structural balance property: for every triangle of edges, all three are positive or exactly one is positive
+		- balance theorem: if a labeled complete graph is balanced, then either all pairs of nodes are friends, or the nodes can be divided into two rival groups $X,Y$
+		- proof
+			- if all edges are positive → OK
+			- if there is at least one edge, pick a node $A$
+				- $X:=$ friends of $A$
+				- $Y:=$ enemies of $A$
+			- any two nodes in $X$ have to be friends as they share a friend (`++` → `+++`)
+			- any two nodes in $Y$ have to be friends as they share an enemy (`--` → `+--`)
+			- any node from $X$ has to be an enemy of any node from $Y$ as they have different stances towards $A$ (`+-` → `+--`)
+		- weak structural balance property: there is no set of three nodes such that the edges among them consist of exactly two positive edges and one negative edge
+		- theorem: if a labeled complete graph is weakly balanced, then its nodes can be divided into groups of mutual friends and every two nodes belonging to different groups are enemies
+		- proof (by induction)
+			- choose $A$ and let $X$ be a set of its friends including $A$
+			- all friends of $A$ needs to be friends with each other
+			- any node $\notin X$ is an enemy of all nodes in $X$
+			- remove $X$ from the network and repeat
+	- generalizing structural balance
+		- not all pairs in a network are connected
+			- a (non-complete) graph is balanced if it can be “completed” by adding (signed) edges to form a complete graph that is balanced
+		- not all triangles must be balanced
+			- if most triangles are balanced, then the network can be approximately divided into (two?) groups
+
+## Link Analysis
+
+- statistical measures (& eigenvector centrality)
+	- basic concepts
+		- geodesic distance between $u,v$ = length of the shortest path between $u,v$
+		- eccentricity of a vertex = maximum geodesic distance between a given node $v$ and any other in the graph
+	- actor-level measures – measures of centrality
+		- degree, valency, prestige
+			- in-degree / out-degree
+		- betweenness
+		- edge betweenness (focuses on edges instead)
+		- closeness
+		- eigenvector centrality
+			- more elaborate version of degree centrality
+			- takes the quality of connections into account
+			- $\lambda x=Ax$
+			- $\lambda$ … constant
+			- $A$ … adjacency matrix
+			- the eigenvector must be normalized
+	- network-level measures
+		- diameter – maximum eccentricity (= consider the lengths of shortest paths between any two nodes in a network, take the maximum)
+		- radius – minimum eccentricity
+		- average geodesic distance
+		- average degree
+		- reciprocity
+		- density
+		- transitivity/clustering
+			- local clustering coefficient – density of the neighborhood of a given node
+			- global clustering coefficient – average of all local coefficients
+- hubs and authorities (HITS)
+	- hub
+		- ~ a compilation of web pages that address a specific topic
+		- a node with many outward links
+		- a good hub is a site that points to good authoritative sites
+	- autority / authoritative page
+		- a web page cited by many different hubs
+		- a node with many inward links (its relevance is measured by the number of inward links)
+		- good authoritative pages are reliable sources of information about a given topic
+	- HITS algorithm (hypertext induced topic selection)
+		- link analysis algorithm developed by Kleinberg in 1999
+		- it computes and returns 2 scores for each node in the network: the authority score and the hub score
+		- authority update rule
+			- auth(p) := sum of the hub scores of all pages pointing to page p
+			- hub(p) := sum of the authority scores of all pages pointing to page p
+		- it's computed for a set of pages corresponding to a given query $Q$ and their neighbors
+		- algorithm
+			- we initialize auth(p) := 1 and hub(p) := 1 for every p
+			- repeat $k$ times: perform the authority update rule and the hub update rule
+				- $k$ is a parameter of the algorithm (number of updates)
+			- finally, we normalize the values auth(p), hub(p)
+	- spectral analysis
+		- spectrum of a matrix = set of its eigenvalues
+		- consider adjacency matrix $M$
+			- $M_{ij}$ … indicator of a link from $i$ to $j$
+		- update rules can be rewritten like this
+			- $a:=M^T h$
+			- $h:=Ma$
+		- after step $k$
+			- $a^{(k)}=(M^TM)^{k-1}M^T h^{(0)}$
+			- $h^{(k)}=(MM^T)^k h^{(0)}$
+		- there are normalizing constants $c,d$ s.t. $\frac{h^{(k)}}{c^k},\frac{a^{(k)}}{d^k}$ converge as $k\to\infty$
+		- $\frac{h^{(k)}}{c^k}$ converges to the limit $h^{(*)}$ if the direction does not change when multiplied with $MM^T$ (but the magnitude may change by a factor $c$)
+			- $(MM^T)h^{(*)}=ch^{(*)}$
+			- because $(MM^T)\frac{h^{(k)}}{c^{k}}=c\frac{h^{(k+1)}}{c^{k+1}}$
+		- so $h^{(*)}$ has to be an eigenvector of $MM^T$
+			- we have to prove that the direction of $h^{(k)}$ converges to an eigenvector of $MM^T$
+			- $MM^T$ is symmetric → is has $n$ eigenvectors and corresponding eigenvalues
+		- we find the eigenvalues by solving $\det(X-\lambda I)=0$
+		- we take the maximum eigenvalue $\lambda_1$ and find the corresponding eigenvector using $(X-\lambda_1 I)v=0$
+		- we can repeat the steps to find the rest
+			- for real symmetric matrices, all eigenvalues are real, and eigenvectors corresponding to distinct eigenvalues are orthogonal
+		- any $h^{(0)}$ can be written as a linear combination of the eigenvectors
+			- $h^{(k)}=(MM^T)^k h^{(0)}=(MM^T)^k(q_1v_1+q_2v_2+\dots+q_nv_n)$
+			- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_k}{\lambda_1})^kv_n$
+			- this converges to $q_1v_2$ for $k\to\infty$
+	- multiple roles in the network
+		- hubs – pages that play a decisive endorsement role without themselves being endorsed
+		- authorities – pages being endorsed
+- PageRank
+	- link analysis algorithm developed by Brin and Page in 1998
+	- built upon the concept of eigenvector centrality
+	- both the number of links and the importance of the linking webpages are important
+	- algorithm
+		- initialization: assign a PageRank value $1/n$ to each node and choose the number of iterations
+		- repeat $k$ times: divide the PageRank of each page by the number of its outgoing links and pass these equal shares to the pages it points to
+			- this is the *basic PageRank update rule*
+	- PageRank is a kind of “fluid”
+		- it circulates through the network
+		- it is passing from node to node across edges
+		- it is pooling at the nodes that are the most important
+	- total PageRank in the network remains constant
+		- no need to normalize
+	- there's a problem with dangling nodes (and components with inbound but no outbound edges in general)
+		- these nodes can drain the entire PageRank over time (it can never circulate back)
+		- solution: send a small fraction of PageRank to all nodes
+	- *scaled PageRank update rule* – for a constant scaling factor $s\in(0,1)$
+		- apply the *basic PageRank update rule*
+		- scale down all PageRank values by a factor of $s$
+			- the total PageRank in the network gets reduced from 1 to $s$
+		- give $\frac{1-s}n$ units of PageRank to each node
+		- this converges to an equilibrium which depends on the choice of $s$
+			- $s\in[0.8,0.9]$ in practice
+	- spectral analysis
+		- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
+			- = 1 ÷ the number of nodes that $i$ points to
+			- or zero if $i$ does not point to $j$
+		- what to do with dangling nodes
+			- remove them
+			- define $N_{ii}=1$ (?)
+			- add outgoing links to all the other nodes
+		- $r:=N^Tr$
+		- scaled PageRank
+			- $\widetilde N_{ij}:=sN_{ij}+\frac{1-s}n$
+			- $r:=\widetilde N^T r$
+		- $\widetilde N$ is not symmetric but all entries are positive so we can use the Perron's theorem
+		- Perron's theorem
+			- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
+			- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
+			- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
+	- advantages
+		- query independence
+		- it combats spamming
+		- it runs offline (whereas HITS scores needs to be computed for a specific query)
+		- it considers prestige/prominence
+			- according to *rank prestige*, the importance of page $i$ ($i$'s PageRank score) is the sum of the PageRank scores of all pages that point to $i$
+			- rank prestige: $p=A^T p$
+				- $p$ … eigenvector corresponding to $\lambda=1$
+				- $A$ … (modified?) adjacency matrix
+
+---
+
+pokračovat od slajdu 51 v 5. prezentaci
