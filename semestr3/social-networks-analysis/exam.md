@@ -321,6 +321,29 @@
 	- multiple roles in the network
 		- hubs – pages that play a decisive endorsement role without themselves being endorsed
 		- authorities – pages being endorsed
+	- give a broad search query $q$, HITS collects a set of pages as follows
+		- it sends $q$ to a search engine and collects $t$ highest ranked pages → root set $W$
+			- $t=200$ used in the HITS paper
+		- base set $S$ is constructed by taking $W$ and its neighbors (pages that nodes in $W$ point to and pages that are pointing to nodes in $W$)
+		- then we compute HITS scores for $S$
+	- iterative algorithm
+		- $a_0\leftarrow (1,\dots,1)^T$
+		- $h_0\leftarrow(1,\dots,1)^T$
+		- for $k=1,2,\dots$
+			- $a_k\leftarrow L^TLa_{k-1}$
+			- $a_k\leftarrow a_k/\|a_k\|_1$
+			- $h_k\leftarrow LL^Th_{k-1}$
+			- $h_k\leftarrow h_k/\|h_k\|_1$
+		- until $a_k,h_k$ converge
+	- authority matrix $L^TL$ = co-citation matrix $C$
+		- $C_{ij}=\sum_{k=1}^n L_{ki}L_{kj}$ … number of papers that co-cite papers $i,j$
+	- hub matrix $LL^T$ = bibliographic coupling matrix $B$
+		- $B_{ij}=\sum_{k=1}^n L_{ik}L_{jk}=(LL^T)_{ij}$ … number of papers cited by both papers $i,j$
+	- strength: ranks pages according to the query topic
+	- weaknesses
+		- can be easily spammed (adding outlinks to one's own page is easy)
+		- topic drift: pages in the expanded set may not be on topic
+		- inefficiency at query time
 - PageRank
 	- link analysis algorithm developed by Brin and Page in 1998
 	- built upon the concept of eigenvector centrality
@@ -362,16 +385,55 @@
 			- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
 			- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
 			- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
+				- *power iteration*
+		- the web graph usually does not meet the conditions → we cannot use power iteration to find $p$
+			- let's analyze PageRank using a Markov chain
+				- web surfing can be modeled as a stochastic process (“someone is randomly surfing the web”)
+				- web pages = states
+				- hyperlinks = transitions
+		- we can consider $N$ to be the transition probability matrix
+			- $p_k=N^T p_{k-1}$
+			- $\pi=N^T \pi$ for a steady-state probability vector $\pi$
+				- if the Markov chain is irreducible and aperiodic
+				- $\pi$ is the principal eigenvector of $N^T$ with eigenvalue of 1
+			- Markov chain is irreducible iff the graph is strongly connected
+			- state $i$ is periodic with period $k\gt 1$ if $k$ is the smallest number s.t. all paths leading from $i$ back to $i$ have a length that is a multiple of $k$
+		- solution (to make the MC irreducible and aperiodic): add a link from every page to all pages and give each link a small transition probability controlled by a parameter $s$
+		- $p=((1-s)\frac{E}{n}+sN^T)p$
+			- $E$ … $n\times n$ matrix of ones
+			- with probability $s$ … randomly choose an out-link to follow
+			- with probability $1-s$ … jump to a random page
+		- we can scale it so that $p=(1-s)e+sN^Tp$
+			- $s$ … the damping factor (sometimes denoted $d$)
+			- $s=0.85$ was used in the PageRank paper
 	- advantages
 		- query independence
 		- it combats spamming
 		- it runs offline (whereas HITS scores needs to be computed for a specific query)
 		- it considers prestige/prominence
 			- according to *rank prestige*, the importance of page $i$ ($i$'s PageRank score) is the sum of the PageRank scores of all pages that point to $i$
-			- rank prestige: $p=A^T p$
+			- rank prestige: $p=N^T p$
 				- $p$ … eigenvector corresponding to $\lambda=1$
-				- $A$ … (modified?) adjacency matrix
-
----
-
-pokračovat od slajdu 51 v 5. prezentaci
+				- $N$ … modified adjacency matrix
+		- can be easily computed using an iterative method
+		- it's a query-independent global measure
+			- but query-independence was also criticised – it cannot distringuish between pages that are authoritative in general and pages that are authoritative on the query topic
+- themed communities
+	- focused crawling: craw web pages of a specific topic
+		- follow links and use learning/classification to determine whether a page is on topic
+	- given a finite set $S$ of entities of the same type, a themed community is a pair $C=(T,G)$ where $T$ is the community theme and $G\subseteq S$ is the set of entities in $S$ that share the theme $S$
+		- a theme defines a community
+		- a theme can be defined arbitrarily
+		- an entity $s\in S$ can be in any number of communities
+		- the endities in $S$ are of the same type (e.g., people and organizations cannot be in the same community)
+	- communities can form a hierarchical structure
+	- objective: discover the hidden communities (themes + members)
+		- theme is usually represented by a set of keywords
+	- bipartite core communities
+		- …
+	- overlapping communities of named entities
+		- objective: find entity communities from a text corpus
+		- main idea: two entities are linked if they occur in the same sentence
+		- works quite well for celebrities and political figures
+		- algorithm
+			- …
