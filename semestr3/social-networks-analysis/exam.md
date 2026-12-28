@@ -479,7 +479,59 @@
 		- mixing patterns
 		- community structure
 - small-world effect
-	- 
+	- Milgram experiment, 1960s
+		- 300 participants sending letters to people they know on a first-name basis
+		- median path length of the paths that succeeded in reaching the target person was 6
+	- social networks tend to be characterized by very short paths between randomly chosen pairs of people
+- networks models (from the least to most random)
+	- regular … high clustering coefficient, high degree of separation
+		- every node is connected to its closest neighbors
+	- small-world … high clustering coefficient, low degree of separation
+	- random … low clustering coefficient, low degree of separation
+- transitivity or clustering
+	- in real-world network, there is a high probability of finding cliques (everyone knows everyone)
+- power-law degree distributions
+	- degree distribution … probability distribution fo the degrees of the nodes (~ a histogram of node degrees)
+	- random graphs have homogeneous (binomial/Poisson) degree distribution × real-world graphs have heterogeneous (power-law) degree distribution
+	- scale-free networks (Barabasi and Albert, 1999)
+		- networks whose degree distribution follows a power law
+		- power-law distributions usually arise when the nodes with higher degree (*hubs*) are more likely to get new connections
+		- *preferential attachment* (or cumulative advantage / Matthew's effect / rich get richer)
+- network resilience
+	- what is the impact on the connectivity if we remove some nodes
+	- most networks are robust against random vertex removal
+		- but targeted removal of hubs is problematic
+	- in real-world networks, removing a single node usually does not change much
+		- to test the resilience of the network we should try to remove a certain percentage of nodes
+- mixing patterns
+	- if there are several types of nodes in the network, we may observe some sort of homophily / *assortative mixing* (nodes with similar characteristics are more likely to connect)
+- community structure
+	- communities … areas with high concentrations of edges (compared to the rest of the graph)
+- reasons for preferential attachment
+	- in some networks, new edges tend to grow towards nodes with high degree
+	- the resulting network has a few highly connected nodes and many nodes with a low degree → it has a long-tailed degree distribution and a small-world structure
+	- this can be partially caused by transitivity and strong/weak tie characteristics
+		- but it's not a sufficient explanation
+	- other reasons
+		- popularity
+			- the rich get richer / social proof
+			- e.g., popular people get more attention → are likely to become more popular
+		- quality
+			- higher quality nodes naturally attract more attention
+		- mixed model
+			- in reality, it's hard to predict who will become a star
+			- it depends on quality, popularity, luck, …
+			- whoever is good enough and is the first one to reach critical mass of popularity
+			- halo effect: we tend to think that popularity implies quality
+- centralization measure
+	- measures the degree of (de)centralization of a network
+	- it's based on the differences in degrees
+	- centralized structures may perform better at some tasks which require coordination but are more prone to failure if key players disconnect
+	- many large groups/communities have a core of densely interconnected users
+		- this is critical for connecting a much larger periphery
+	- bow-tie analysis
+		- how the information flows in the network
+		- can be used to locate the core of the network
 
 ## Community Detection
 
