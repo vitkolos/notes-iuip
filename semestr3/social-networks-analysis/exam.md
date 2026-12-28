@@ -430,10 +430,61 @@
 	- objective: discover the hidden communities (themes + members)
 		- theme is usually represented by a set of keywords
 	- bipartite core communities
-		- …
+		- $(i,j)$-bipartite core
+			- complete bipartite subgraph
+			- at least $i$ fan nodes (hubs)
+			- at least $j$ center nodes (authorities)
+		- the following algorithm finds only the core pages of the communities (not all the member pages), it does not find the themes nor their hierarchical structure
+		- algorithm
+			1. pruning
+				- pruning by in-degree: delete all pages that are highly referenced (number of in-links greater than some threshold, e.g., $k=50$)
+				- iterative pruning of fans and centers
+					- prune all the fans with an out-degree lower than $j$
+					- prune all the centers with an in-degree lower than $i$
+			2. generating all $(i,j)$-cores
+				- find all $(1,j)$-cores (take fans with out-degree at least $j$)
+				- construct all $(2,j)$-cores (check every fan that also points to any center in an $(1,j)$-core)
+				- continue in the same fashion up to $i$
 	- overlapping communities of named entities
 		- objective: find entity communities from a text corpus
 		- main idea: two entities are linked if they occur in the same sentence
 		- works quite well for celebrities and political figures
 		- algorithm
-			- …
+			1. build a link graph
+				- parse documents, identify named entities contained in sentences
+				- link pairs of entities occuring in the same sentence
+					- the keywords in the sentence are attached to the pairs
+			2. find all triangles
+				- a triangle consists of three entities bound together; it's the basic building block of communities
+				- observation: a community tends to expand by triangles sharing a common edge
+			3. find community cores
+				- community core … group of tightly bound triangles (*relaxed* cliques)
+			4. cluster around community cores
+				- we take the triangles and entity pairs that are not in any core and assign them to cores based on their textual content similarities with the discovered cores
+
+## Real-World Complex Networks
+
+- real-world complex networks
+	- non-random and non-regular graphs with unique features
+	- examples
+		- social networks
+		- information or knowledge networks
+		- technological networks
+		- biological networks
+	- characteristics
+		- small-world effect
+		- transitivity or clustering
+		- power-law degree distributions
+		- network resilience
+		- mixing patterns
+		- community structure
+- small-world effect
+	- 
+
+## Community Detection
+
+…
+
+## Link Prediction
+
+…
