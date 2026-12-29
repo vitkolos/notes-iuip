@@ -593,12 +593,12 @@
 		- the output of the algorithm may be a dendrogram
 	- we need to select the number of communities
 		- we can use modularity as a criterion (choose the partition with the highest modularity)
-		- modularity $Q=\frac{1}{2m}\sum_{ij}(A_{ij}-\frac{k_ik_j}{2m})\delta(c_i,c_j)$
-			- $k_i$ … degree of $i$
-			- $\frac{k_ik_j}{2m}$ … expected number of edges betwen $i,j$
+		- modularity $Q=\frac{1}{2m}\sum_{ij}(A_{ij}-\frac{d_id_j}{2m})\delta(c_i,c_j)$
+			- $d_i$ … degree of $i$
+			- $\frac{d_id_j}{2m}$ … expected number of edges betwen $i,j$
 			- $A$ … adjacency matrix
 			- $c_i$ … group where $i$ belongs
-			- $\delta$ … Kronecker delta
+			- $\delta$ … Kronecker delta (1 if $c_i=c_j$ else 0)
 		- $Q\in[-1,1]$
 			- should be $\geq 0.3$ for meaningful communities
 - Louvain algorithm, Leiden algorithm
@@ -647,17 +647,119 @@
 			- find all cliques of size $k$
 			- construct a clique graph (two cliques are adjacent if they share $k{-}1$ nodes)
 			- each connected component corresponds to a community
+		- CPM can find overlapping communities (one node can belong to multiple cliques)
 	- reachability
 		- idea: any node in a group should be reachable in $k$ hops
 		- $k$-clique: maximal subgraph with the largest geodesic distance between any nodes $\leq k$
 		- $k$-club: a substructure of diameter $\leq k$
 		- $k$-clan: a $k$-clique with the diameter $\leq k$
-	- node-centric community definitions are either too strict, or it is too time-consuming to find the groups
 	- nodal degrees
 		- idea: each node should have a certain number of connections to nodes within the group
 		- $k$-core: each node is connected to at least $k$ other members of the group
-		- …
+		- $k$-plex: each node is *not connected* to at most $k{-}1$ other members of the group
+			- it is connected to at least $n_g{-}k$ nodes (where $n_g$ is the size of the group)
+		- the definitions are complementary
+			- a $k$-core is a $(n_g{-}k)$-plex (but this only holds for a given $k$-core with a fixed $n_g$)
+	- LS sets
+		- any of the proper subsets of an LS set has more ties to other nodes in the group than outside of the group
+		- original objective: design of circuits on chips
+		- too strict, not reasonable for network analysis
+		- relaxed version: $k$-component
+			- a maximum subgraph that remains connected after removing less than $k$ vertices or edges
+			- edge-connectivity needs to be connected (using max-flow min-cut algorithm)
+	- node-centric community definitions are either too strict, or it is too time-consuming to find the groups
+		- they are not scalable, but can be used with small networks
+		- sometimes, they are not consistent with the properties of the large-scale networks
+- group-centric community detection
+	- the whole group needs to satisfy a particular condition (like density)
+	- a subgraph $G_s$ is a $\gamma$-dense quasi-clique if $|E_s|\geq\gamma\cdot\binom{|V_s|}{2}$
+	- we can apply the strategy we used for cliques
+		- local search: sample a subgraph, find a maximu $\gamma$-dense quasi-clique
+		- heuristic pruning: remove nodes with degree less than the average degree … $\gamma\cdot(k-1)$
+- network-centric community detection
+	- goal: partition the nodes of a network into disjoint sets
+	- approaches: vertex similarity, latent space models, block model approximation, spectral clustering, modularity maximization
+	- clustering based on vertex similarity
+		- apply $k$-means or similarity-based clustering to nodes
+		- vertex similarity is defined in terms of the similarity of their neighborhood
+			- we can use *structural equivalence* (but relax it a bit)
+			- Jaccard similarity … $\frac{|N_i\cap N_j|}{|N_i\cup N_j|}$ (similar to the neighborhood overlap)
+			- cosine similarity … $\mathrm{cosine}(v_i,v_j)=\frac{\sum_k A_{ik}A_{jk}}{\sqrt{\sum_s A_{is}^2\sum_tA_{jt}^2}}$ (may be interesting for networks with weighted edges)
+	- latent space models
+		- map the nodes into a low-dimensional space such that the proximity between nodes is preserved, then apply $k$-means
+		- multi-dimensional scaling (MDS)
+			- construct a proximity matrix $P$ representing the pairwise distance between nodes (e.g., geodesic distance)
+			- coordinates in the low-dimensional space can be determined from eigenvectors and eigenvalues of $P$ (or $\tilde P$)
+	- block models
+		- $A$ … real adjacency matrix
+		- $S$ … community indicator matrix (which communities a node belongs to)
+		- $\Sigma$ … mixing matrix (how the communities are connected)
+		- $S\Sigma S^T$ … ”ideal block structure” (how an ideal $A$ would look like according to our $S,\Sigma$)
+		- our goal is to minimize $\|A-S\Sigma S^T\|^2_F$
+		- we can allow $S$ to contain any real numbers (not only indicators)
+			- then the optimal solution corresponds to the top eigenvectors of $A$
+		- → $k$-means on $S$
+	- spectral clustering
+		- ratio cut and normalized cut can be reformulated as minimization of trace (sum of the diagonal entries) of matrix $S^T\tilde L S$
+		- we define $\tilde L=D-A$ for ratio cut (it's different for normalized cut)
+			- $D$ … diagonal matrix of degrees
+		- again, we relax $S$ to the real domain
+			- but we require $S^T S=I$
+		- optimal solution: top eigenvectors with the smallest eigenvalues
+		- → $k$-means on $S$
+	- modularity maximization
+		- modularity
+			- $Q=\frac{1}{2m}\sum_{ij}[c_i=c_j](A_{ij}-\frac{d_id_j}{2m})$
+		- modularity matrix $B$
+			- $B_{ij}=A_{ij}-d_id_j/2m$
+		- we can reformulate modularity as $\frac1{2m}\mathrm{Tr}(S^TBS)$
+		- so we maximize $\mathrm{Tr}(S^TBS)$ s.t. $S^T S=I$
+		- then $k$-means
+	- unified view on community partition
+		- take a network
+		- compute its utility matrix ($A,B,\tilde L,\dots$)
+		- find eigenvectors of the matrix → $S$
+		- apply $k$-means clustering
+	- limitation: the number of communities needs to be specified beforehand
+- hierarchy-centric community detection
+	- two approaches
+		- divisive hierarchical clustering – e.g., Girvan-Newman … $O(m^2 n)$
+		- agglomerative hierarchical clustering – e.g., Louvain … $O(n\log n)$
+	- hierarchical clustering is very sensitive to the similarity measure
 
 ## Link Prediction
 
-page 88+
+- link prediction
+	- objective: predict future links between pairs of nodes in the network
+		- recommend potential friends…
+	- content-based measures may be used (idea: nodes with similar content are likely to become linked)
+		- but we may get some weird false positives (e.g., short tweets with nonstandard acronyms)
+	- so it's useful to consider structural measures (use the principle of triadic closure)
+		- idea: two nodes that share their neighborhood are more likely to get connected
+		- structural connectivity usually also implies content-based homophily
+- neighborhood-based link prediction measures
+	- number of common neighbors (of nodes $i,j$) … $|N_i\cap N_j|$
+		- does not account for the total number of connections (two popular individuals may share a lot of contacts by chance)
+	- Jaccard coefficient … $\frac{|N_i\cap N_j|}{|N_i\cup N_j|}$
+		- every neighbor is equally important (but what if we only share some celebrities and don't have any mutual friends?)
+	- Adamic-Adar measure … $\sum_k\frac1{\log \lceil S_k\rceil}$ for $k\in S_i\cap S_j$
+		- weighted
+		- $S_x$ … neighbor set of node $x$
+- the Katz measure
+	- neighborhood-based measures are not effective when the number of neighbors is small
+	- idea: let's also consider indirect connectivity (not only direct neighbors)
+	- Katz measure … $\mathrm{Katz}(i,j)=\sum_{t=1}^\infty \beta^t n_{ij}^{(t)}$
+		- $\beta\lt 1$ … discount factor (parameter)
+		- $n_{ij}^{(t)}$ … number of walks of length $t$ between $i,j$
+	- $K=\sum_{t=1}^\infty(\beta A)^t=(I-\beta A)^{-1}-I$
+		- pairwise Katz coefficient matrix
+	- Katz centrality … sum of Katz coefficients of node $i$
+- link prediction as a classification problem
+	- construct a multi-dimensional data record for each pair of nodes
+	- features can include all the different (structural) similarity measures
+		- also the degrees of the nodes etc.
+	- we can consider the node pairs with edges to be positive examples
+	- unlabeled examples can be treated as negative examples during training (to some extent)
+		- if there are too many, we may use only a subset
+	- a logistic regression model can be trained
+	- it may be useful to consider cost-sensitive version of the classifier as the dataset is imbalanced
