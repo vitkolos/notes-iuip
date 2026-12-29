@@ -535,8 +535,27 @@
 
 ## Community Detection
 
-…
+- communities in social media
+	- types of groups
+		- explicit groups – formed by user subscriptions (who follows who)
+		- implicit groups – implicitly formed by social interactions
+	- some social media allow people to join specific groups, but we will try to detect the communities based on the user interactions
+- what is a community?
+	- definition of a community is subjective
+	- network communities
+		- groups of similar nodes
+		- groups of densely interconnected vertices (with sparser connections between these groups)
+- community detection has two main lines of research
+	1. graph partitioning
+		- origin: computer science
+		- motivation: make parallel computation faster (minimize the communication between processors)
+		- example: minimum cut algorithm
+	2. community structure detection, blockmodeling, hierarchical clustering
+		- origin: sociology
+		- motivation: simplify the analysis of social phenomena by grouping people (based on some similarities)
+		- example: Girvan-Newman algorithm
+- page 26+
 
 ## Link Prediction
 
-…
+page 88+
