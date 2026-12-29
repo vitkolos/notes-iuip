@@ -647,6 +647,16 @@
 			- find all cliques of size $k$
 			- construct a clique graph (two cliques are adjacent if they share $k{-}1$ nodes)
 			- each connected component corresponds to a community
+	- reachability
+		- idea: any node in a group should be reachable in $k$ hops
+		- $k$-clique: maximal subgraph with the largest geodesic distance between any nodes $\leq k$
+		- $k$-club: a substructure of diameter $\leq k$
+		- $k$-clan: a $k$-clique with the diameter $\leq k$
+	- node-centric community definitions are either too strict, or it is too time-consuming to find the groups
+	- nodal degrees
+		- idea: each node should have a certain number of connections to nodes within the group
+		- $k$-core: each node is connected to at least $k$ other members of the group
+		- …
 
 ## Link Prediction
 
