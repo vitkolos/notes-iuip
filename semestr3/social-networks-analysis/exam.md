@@ -535,16 +535,20 @@
 
 ## Community Detection
 
-- communities in social media
-	- types of groups
-		- explicit groups – formed by user subscriptions (who follows who)
-		- implicit groups – implicitly formed by social interactions
-	- some social media allow people to join specific groups, but we will try to detect the communities based on the user interactions
-- what is a community?
-	- definition of a community is subjective
-	- network communities
-		- groups of similar nodes
-		- groups of densely interconnected vertices (with sparser connections between these groups)
+- community detection
+	- communities in social media
+		- types of groups
+			- explicit groups – formed by user subscriptions (who follows who)
+			- implicit groups – implicitly formed by social interactions
+		- some social media allow people to join specific groups, but we will try to detect the communities based on the user interactions
+	- what is a community?
+		- definition of a community is subjective
+		- network communities
+			- groups of similar nodes
+			- groups of densely interconnected vertices (with sparser connections between these groups)
+	- challenges
+		- number of communities is unknown and has to be determined
+		- communities are heterogenenous in terms of size and density
 - community detection has two main lines of research
 	1. graph partitioning
 		- origin: computer science
@@ -554,7 +558,95 @@
 		- origin: sociology
 		- motivation: simplify the analysis of social phenomena by grouping people (based on some similarities)
 		- example: Girvan-Newman algorithm
-- page 26+
+- community detection methods
+	- minimum cut
+	- hierarchical clustering using cosine similarity, Jaccard index, Euclidean distance, Hamming distance
+	- Girvan-Newman algorithm
+	- Walktrap – runs short random walks and uses their results to merge separate communities in a bottom-up manner
+	- modularity optimization
+		- using greedy techniques, simulated annealing, …
+	- clique percolation method for finding overlapping communities
+	- block modeling and other methods
+- minimum cut
+	- idea: divide the network into two communities by minimizing the number of edges (or the sum of their weights if the edges are weighted) running between the groups
+		- = minimize the cut-size
+		- then iterate in order to get more than two communities
+	- results in groups of unbalanced sizes
+	- complexity
+		- $O(n^5)$ using a simple max-flow algorithm
+		- $O(n^4)$ using Karger's algorithm
+			- under some circumstances, we may get to $O(n^2\log n)$
+		- arbitrary edge weights and balancing constraints make the problem NP-hard
+	- we may change the objective function (that we minimize) to take the balancing into account
+		- ratio cut … $\frac{1}{k}\sum_{i=1}^k \frac{\mathrm{cut}(C_i,\overline{C_i})}{|C_i|}$
+		- normalized cut … $\frac 1k\sum_{i=1}^k\frac{\mathrm{cut}(C_i,\overline{C_i})}{\mathrm{vol}(C_i)}$
+			- vol … sum of degrees
+- Girvan-Newman algorithm
+	- a divisive hierarchical algorithm based on a top-down approach
+	- idea: identify bridges and remove them iteratively
+		- edges with high betweenness are considered to be bridges
+	- high computational cost
+		- $O(m^2 n)$
+		- $O(n^3)$ for sparse networks
+	- after removing the edge with the highest betweenness, the edge betweenness needs to be computed again
+		- the steps are repeated until there are no edges left
+		- the output of the algorithm may be a dendrogram
+	- we need to select the number of communities
+		- we can use modularity as a criterion (choose the partition with the highest modularity)
+		- modularity $Q=\frac{1}{2m}\sum_{ij}(A_{ij}-\frac{k_ik_j}{2m})\delta(c_i,c_j)$
+			- $k_i$ … degree of $i$
+			- $\frac{k_ik_j}{2m}$ … expected number of edges betwen $i,j$
+			- $A$ … adjacency matrix
+			- $c_i$ … group where $i$ belongs
+			- $\delta$ … Kronecker delta
+		- $Q\in[-1,1]$
+			- should be $\geq 0.3$ for meaningful communities
+- Louvain algorithm, Leiden algorithm
+	- greedy optimization method for agglomerative hirarchical modularity optimization
+	- two phases (are repeated iteratively)
+		1. look for local optima by maximizing modularity locally
+			- each node is its own community
+			- repeat until no further improvements of modularity $Q$ are possible
+				- select an isolated node
+				- try to move it from its community to a neighboring community (check if $Q$ improved)
+		2. aggregate nodes belonging to the same community (each community is then represented as a single node)
+	- low computationa costs: $O(n\log n)$
+	- disadvantages
+		- results are order-sensitive
+		- moving individual nodes may lead to the communities being divided (if the node somehow connects the community)
+		- getting stuck in local optima
+		- does not refine communities after initial merging
+		- hard partition (one node belongs to a single community)
+	- Leiden algorithm
+		- adds an intermediate phase (between the local optimization and the aggregation): refinement of the partition
+		- leads to better results but takes longer time (can be parallelized though)
+- community detection techniques
+	- node-centric – each node in a group satisfies cetrain properties
+	- group-centric – the group has to satisfy certain properties
+	- network-centric – partition the whole network into several disjoint sets
+	- hierarchy-centric – construct a hierarchical structure of communities
+- node-centric community detection
+	- usual properties that the nodes to satisfy
+		- complete mutuality: clique
+		- reachability: k-clique, k-club
+		- nodal degrees: k-plex, k-core
+		- relative frequency of within-outside ties: LS sets, Lambda sets
+	- complete mutuality
+		- it's hard to find cliques (NP-hard to find the maximal clique)
+		- idea: recursive pruning (to find a clique of size $k$, remove nodes with degrees smaller than $k{-}1$)
+		- pruning procedure
+			- sample a subnetwork
+			- find a clique in this subnetwork (using a greedy approach, for example)
+			- if you found a clique of size $k$, remove all nodes with degree $\leq k{-}1$ (we will try to find a clique that is strictly larger than $k$)
+				- remove the nodes iteratively (degrees decrease after removing nodes from the network)
+			- repeat until the network is small enough
+		- many nodes will be pruned as real network follow a power law distribution for node degrees
+	- usually, cliques may be used as cores/seeds in order to explore larger communities
+		- *clique percolation method* (CPM)
+		- procedure (for a fixed parameter $k$)
+			- find all cliques of size $k$
+			- construct a clique graph (two cliques are adjacent if they share $k{-}1$ nodes)
+			- each connected component corresponds to a community
 
 ## Link Prediction
 
