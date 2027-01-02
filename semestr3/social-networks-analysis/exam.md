@@ -293,31 +293,6 @@
 			- repeat $k$ times: perform the authority update rule and the hub update rule
 				- $k$ is a parameter of the algorithm (number of updates)
 			- finally, we normalize the values auth(p), hub(p)
-	- spectral analysis
-		- spectrum of a matrix = set of its eigenvalues
-		- consider adjacency matrix $M$
-			- $M_{ij}$ … indicator of a link from $i$ to $j$
-		- update rules can be rewritten like this
-			- $a:=M^T h$
-			- $h:=Ma$
-		- after step $k$
-			- $a^{(k)}=(M^TM)^{k-1}M^T h^{(0)}$
-			- $h^{(k)}=(MM^T)^k h^{(0)}$
-		- there are normalizing constants $c,d$ s.t. $\frac{h^{(k)}}{c^k},\frac{a^{(k)}}{d^k}$ converge as $k\to\infty$
-		- $\frac{h^{(k)}}{c^k}$ converges to the limit $h^{(*)}$ if the direction does not change when multiplied with $MM^T$ (but the magnitude may change by a factor $c$)
-			- $(MM^T)h^{(*)}=ch^{(*)}$
-			- because $(MM^T)\frac{h^{(k)}}{c^{k}}=c\frac{h^{(k+1)}}{c^{k+1}}$
-		- so $h^{(*)}$ has to be an eigenvector of $MM^T$
-			- we have to prove that the direction of $h^{(k)}$ converges to an eigenvector of $MM^T$
-			- $MM^T$ is symmetric → is has $n$ eigenvectors and corresponding eigenvalues
-		- we find the eigenvalues by solving $\det(X-\lambda I)=0$
-		- we take the maximum eigenvalue $\lambda_1$ and find the corresponding eigenvector using $(X-\lambda_1 I)v=0$
-		- we can repeat the steps to find the rest
-			- for real symmetric matrices, all eigenvalues are real, and eigenvectors corresponding to distinct eigenvalues are orthogonal
-		- any $h^{(0)}$ can be written as a linear combination of the eigenvectors
-			- $h^{(k)}=(MM^T)^k h^{(0)}=(MM^T)^k(q_1v_1+q_2v_2+\dots+q_nv_n)$
-			- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_k}{\lambda_1})^kv_n$
-			- this converges to $q_1v_2$ for $k\to\infty$
 	- multiple roles in the network
 		- hubs – pages that play a decisive endorsement role without themselves being endorsed
 		- authorities – pages being endorsed
@@ -344,6 +319,31 @@
 		- can be easily spammed (adding outlinks to one's own page is easy)
 		- topic drift: pages in the expanded set may not be on topic
 		- inefficiency at query time
+- HITS spectral analysis
+	- spectrum of a matrix = set of its eigenvalues
+	- consider adjacency matrix $M$
+		- $M_{ij}$ … indicator of a link from $i$ to $j$
+	- update rules can be rewritten like this
+		- $a:=M^T h$
+		- $h:=Ma$
+	- after step $k$
+		- $a^{(k)}=(M^TM)^{k-1}M^T h^{(0)}$
+		- $h^{(k)}=(MM^T)^k h^{(0)}$
+	- there are normalizing constants $c,d$ s.t. $\frac{h^{(k)}}{c^k},\frac{a^{(k)}}{d^k}$ converge as $k\to\infty$
+	- $\frac{h^{(k)}}{c^k}$ converges to the limit $h^{(*)}$ if the direction does not change when multiplied with $MM^T$ (but the magnitude may change by a factor $c$)
+		- $(MM^T)h^{(*)}=ch^{(*)}$
+		- because $(MM^T)\frac{h^{(k)}}{c^{k}}=c\frac{h^{(k+1)}}{c^{k+1}}$
+	- so $h^{(*)}$ has to be an eigenvector of $MM^T$
+		- we have to prove that the direction of $h^{(k)}$ converges to an eigenvector of $MM^T$
+		- $MM^T$ is symmetric → is has $n$ eigenvectors and corresponding eigenvalues
+	- we find the eigenvalues by solving $\det(X-\lambda I)=0$
+	- we take the maximum eigenvalue $\lambda_1$ and find the corresponding eigenvector using $(X-\lambda_1 I)v=0$
+	- we can repeat the steps to find the rest
+		- for real symmetric matrices, all eigenvalues are real, and eigenvectors corresponding to distinct eigenvalues are orthogonal
+	- any $h^{(0)}$ can be written as a linear combination of the eigenvectors
+		- $h^{(k)}=(MM^T)^k h^{(0)}=(MM^T)^k(q_1v_1+q_2v_2+\dots+q_nv_n)$
+		- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_k}{\lambda_1})^kv_n$
+		- this converges to $q_1v_2$ for $k\to\infty$
 - PageRank
 	- link analysis algorithm developed by Brin and Page in 1998
 	- built upon the concept of eigenvector centrality
@@ -368,44 +368,6 @@
 		- give $\frac{1-s}n$ units of PageRank to each node
 		- this converges to an equilibrium which depends on the choice of $s$
 			- $s\in[0.8,0.9]$ in practice
-	- spectral analysis
-		- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
-			- = 1 ÷ the number of nodes that $i$ points to
-			- or zero if $i$ does not point to $j$
-		- what to do with dangling nodes
-			- remove them
-			- define $N_{ii}=1$ (?)
-			- add outgoing links to all the other nodes
-		- $r:=N^Tr$
-		- scaled PageRank
-			- $\widetilde N_{ij}:=sN_{ij}+\frac{1-s}n$
-			- $r:=\widetilde N^T r$
-		- $\widetilde N$ is not symmetric but all entries are positive so we can use the Perron's theorem
-		- Perron's theorem
-			- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
-			- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
-			- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
-				- *power iteration*
-		- the web graph usually does not meet the conditions → we cannot use power iteration to find $p$
-			- let's analyze PageRank using a Markov chain
-				- web surfing can be modeled as a stochastic process (“someone is randomly surfing the web”)
-				- web pages = states
-				- hyperlinks = transitions
-		- we can consider $N$ to be the transition probability matrix
-			- $p_k=N^T p_{k-1}$
-			- $\pi=N^T \pi$ for a steady-state probability vector $\pi$
-				- if the Markov chain is irreducible and aperiodic
-				- $\pi$ is the principal eigenvector of $N^T$ with eigenvalue of 1
-			- Markov chain is irreducible iff the graph is strongly connected
-			- state $i$ is periodic with period $k\gt 1$ if $k$ is the smallest number s.t. all paths leading from $i$ back to $i$ have a length that is a multiple of $k$
-		- solution (to make the MC irreducible and aperiodic): add a link from every page to all pages and give each link a small transition probability controlled by a parameter $s$
-		- $p=((1-s)\frac{E}{n}+sN^T)p$
-			- $E$ … $n\times n$ matrix of ones
-			- with probability $s$ … randomly choose an out-link to follow
-			- with probability $1-s$ … jump to a random page
-		- we can scale it so that $p=(1-s)e+sN^Tp$
-			- $s$ … the damping factor (sometimes denoted $d$)
-			- $s=0.85$ was used in the PageRank paper
 	- advantages
 		- query independence
 		- it combats spamming
@@ -418,8 +380,46 @@
 		- can be easily computed using an iterative method
 		- it's a query-independent global measure
 			- but query-independence was also criticised – it cannot distringuish between pages that are authoritative in general and pages that are authoritative on the query topic
+- PageRank spectral analysis
+	- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
+		- = 1 ÷ the number of nodes that $i$ points to
+		- or zero if $i$ does not point to $j$
+	- what to do with dangling nodes
+		- remove them
+		- define $N_{ii}=1$ (?)
+		- add outgoing links to all the other nodes
+	- $r:=N^Tr$
+	- scaled PageRank
+		- $\widetilde N_{ij}:=sN_{ij}+\frac{1-s}n$
+		- $r:=\widetilde N^T r$
+	- $\widetilde N$ is not symmetric but all entries are positive so we can use the Perron's theorem
+	- Perron's theorem
+		- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
+		- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
+		- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
+			- *power iteration*
+	- the web graph usually does not meet the conditions → we cannot use power iteration to find $p$
+		- let's analyze PageRank using a Markov chain
+			- web surfing can be modeled as a stochastic process (“someone is randomly surfing the web”)
+			- web pages = states
+			- hyperlinks = transitions
+	- we can consider $N$ to be the transition probability matrix
+		- $p_k=N^T p_{k-1}$
+		- $\pi=N^T \pi$ for a steady-state probability vector $\pi$
+			- if the Markov chain is irreducible and aperiodic
+			- $\pi$ is the principal eigenvector of $N^T$ with eigenvalue of 1
+		- Markov chain is irreducible iff the graph is strongly connected
+		- state $i$ is periodic with period $k\gt 1$ if $k$ is the smallest number s.t. all paths leading from $i$ back to $i$ have a length that is a multiple of $k$
+	- solution (to make the MC irreducible and aperiodic): add a link from every page to all pages and give each link a small transition probability controlled by a parameter $s$
+	- $p=((1-s)\frac{E}{n}+sN^T)p$
+		- $E$ … $n\times n$ matrix of ones
+		- with probability $s$ … randomly choose an out-link to follow
+		- with probability $1-s$ … jump to a random page
+	- we can scale it so that $p=(1-s)e+sN^Tp$
+		- $s$ … the damping factor (sometimes denoted $d$)
+		- $s=0.85$ was used in the PageRank paper
 - themed communities
-	- focused crawling: craw web pages of a specific topic
+	- focused crawling: crawl web pages of a specific topic
 		- follow links and use learning/classification to determine whether a page is on topic
 	- given a finite set $S$ of entities of the same type, a themed community is a pair $C=(T,G)$ where $T$ is the community theme and $G\subseteq S$ is the set of entities in $S$ that share the theme $S$
 		- a theme defines a community
@@ -429,38 +429,39 @@
 	- communities can form a hierarchical structure
 	- objective: discover the hidden communities (themes + members)
 		- theme is usually represented by a set of keywords
-	- bipartite core communities
-		- $(i,j)$-bipartite core
-			- complete bipartite subgraph
-			- at least $i$ fan nodes (hubs)
-			- at least $j$ center nodes (authorities)
-		- the following algorithm finds only the core pages of the communities (not all the member pages), it does not find the themes nor their hierarchical structure
-		- algorithm
-			1. pruning
-				- pruning by in-degree: delete all pages that are highly referenced (number of in-links greater than some threshold, e.g., $k=50$)
-				- iterative pruning of fans and centers
-					- prune all the fans with an out-degree lower than $j$
-					- prune all the centers with an in-degree lower than $i$
-			2. generating all $(i,j)$-cores
-				- find all $(1,j)$-cores (take fans with out-degree at least $j$)
-				- construct all $(2,j)$-cores (check every fan that also points to any center in an $(1,j)$-core)
-				- continue in the same fashion up to $i$
-	- overlapping communities of named entities
-		- objective: find entity communities from a text corpus
-		- main idea: two entities are linked if they occur in the same sentence
-		- works quite well for celebrities and political figures
-		- algorithm
-			1. build a link graph
-				- parse documents, identify named entities contained in sentences
-				- link pairs of entities occuring in the same sentence
-					- the keywords in the sentence are attached to the pairs
-			2. find all triangles
-				- a triangle consists of three entities bound together; it's the basic building block of communities
-				- observation: a community tends to expand by triangles sharing a common edge
-			3. find community cores
-				- community core … group of tightly bound triangles (*relaxed* cliques)
-			4. cluster around community cores
-				- we take the triangles and entity pairs that are not in any core and assign them to cores based on their textual content similarities with the discovered cores
+	- approaches: bipartite core communities, overlapping communities of named entities
+- bipartite core communities
+	- $(i,j)$-bipartite core
+		- complete bipartite subgraph
+		- at least $i$ fan nodes (hubs)
+		- at least $j$ center nodes (authorities)
+	- the following algorithm finds only the core pages of the communities (not all the member pages), it does not find the themes nor their hierarchical structure
+	- algorithm
+		1. pruning
+			- pruning by in-degree: delete all pages that are highly referenced (number of in-links greater than some threshold, e.g., $k=50$)
+			- iterative pruning of fans and centers
+				- prune all the fans with an out-degree lower than $j$
+				- prune all the centers with an in-degree lower than $i$
+		2. generating all $(i,j)$-cores
+			- find all $(1,j)$-cores (take fans with out-degree at least $j$)
+			- construct all $(2,j)$-cores (check every fan that also points to any center in an $(1,j)$-core)
+			- continue in the same fashion up to $i$
+- overlapping communities of named entities
+	- objective: find entity communities from a text corpus
+	- main idea: two entities are linked if they occur in the same sentence
+	- works quite well for celebrities and political figures
+	- algorithm
+		1. build a link graph
+			- parse documents, identify named entities contained in sentences
+			- link pairs of entities occuring in the same sentence
+				- the keywords in the sentence are attached to the pairs
+		2. find all triangles
+			- a triangle consists of three entities bound together; it's the basic building block of communities
+			- observation: a community tends to expand by triangles sharing a common edge
+		3. find community cores
+			- community core … group of tightly bound triangles (*relaxed* cliques)
+		4. cluster around community cores
+			- we take the triangles and entity pairs that are not in any core and assign them to cores based on their textual content similarities with the discovered cores
 
 ## Real-World Complex Networks
 
