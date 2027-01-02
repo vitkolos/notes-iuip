@@ -646,7 +646,9 @@
 	- reachability
 		- idea: any node in a group should be reachable in $k$ hops
 		- $k$-clique: maximal subgraph with the largest geodesic distance between any nodes $\leq k$
+			- the geodesic distance is measured in the original graph (so external bridges may make the distances shorter)
 		- $k$-club: a substructure of diameter $\leq k$
+			- we consider the diameter of the induced subgraph
 		- $k$-clan: a $k$-clique with the diameter $\leq k$
 	- nodal degrees
 		- idea: each node should have a certain number of connections to nodes within the group
