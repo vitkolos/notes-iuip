@@ -374,7 +374,7 @@
 				- $N$ … modified adjacency matrix
 		- can be easily computed using an iterative method
 		- it's a query-independent global measure
-			- but query-independence was also criticised – it cannot distinguish between pages that are authoritative in general and pages that are authoritative on the query topic
+			- but query-independence was also criticized – it cannot distinguish between pages that are authoritative in general and pages that are authoritative on the query topic
 - PageRank spectral analysis
 	- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
 		- = 1 ÷ the number of nodes that $i$ points to
