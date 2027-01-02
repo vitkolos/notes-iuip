@@ -2,11 +2,6 @@
 
 ## Introduction
 
-- six degrees of separation
-	- an experiment on the small-worlds phenomenon
-	- random people from Nebraska were asked to send a letter (via intermediaries) to a stock-broker in Boston
-	- could only send to someone whom they knew on a first-name basis
-	- among the letters that found the target, the average number of links was six
 - scale-free (SF) networks
 	- some nodes (“hubs”) have extremely many connections to other nodes
 	- most nodes have just a few connections to other nodes
@@ -277,7 +272,7 @@
 		- ~ a compilation of web pages that address a specific topic
 		- a node with many outward links
 		- a good hub is a site that points to good authoritative sites
-	- autority / authoritative page
+	- authority / authoritative page
 		- a web page cited by many different hubs
 		- a node with many inward links (its relevance is measured by the number of inward links)
 		- good authoritative pages are reliable sources of information about a given topic
@@ -286,7 +281,7 @@
 		- it computes and returns 2 scores for each node in the network: the authority score and the hub score
 		- authority update rule
 			- auth(p) := sum of the hub scores of all pages pointing to page p
-			- hub(p) := sum of the authority scores of all pages pointing to page p
+			- hub(p) := sum of the authority scores of all pages that page p points to
 		- it's computed for a set of pages corresponding to a given query $Q$ and their neighbors
 		- algorithm
 			- we initialize auth(p) := 1 and hub(p) := 1 for every p
@@ -342,8 +337,8 @@
 		- for real symmetric matrices, all eigenvalues are real, and eigenvectors corresponding to distinct eigenvalues are orthogonal
 	- any $h^{(0)}$ can be written as a linear combination of the eigenvectors
 		- $h^{(k)}=(MM^T)^k h^{(0)}=(MM^T)^k(q_1v_1+q_2v_2+\dots+q_nv_n)$
-		- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_k}{\lambda_1})^kv_n$
-		- this converges to $q_1v_2$ for $k\to\infty$
+		- so $\frac{h^{(k)}}{\lambda_1^k}=q_1v_1+q_2(\frac{\lambda_2}{\lambda_1})^kv_2+\dots+q_n(\frac{\lambda_n}{\lambda_1})^kv_n$
+		- this converges to $q_1v_1$ for $k\to\infty$
 - PageRank
 	- link analysis algorithm developed by Brin and Page in 1998
 	- built upon the concept of eigenvector centrality
@@ -379,15 +374,13 @@
 				- $N$ … modified adjacency matrix
 		- can be easily computed using an iterative method
 		- it's a query-independent global measure
-			- but query-independence was also criticised – it cannot distringuish between pages that are authoritative in general and pages that are authoritative on the query topic
+			- but query-independence was also criticised – it cannot distinguish between pages that are authoritative in general and pages that are authoritative on the query topic
 - PageRank spectral analysis
 	- $N_{ij}$ … share of $i$'s PageRank that $j$ should get in one update step
 		- = 1 ÷ the number of nodes that $i$ points to
 		- or zero if $i$ does not point to $j$
 	- what to do with dangling nodes
-		- remove them
-		- define $N_{ii}=1$ (?)
-		- add outgoing links to all the other nodes
+		- usual solution: add outgoing links to all the other nodes
 	- $r:=N^Tr$
 	- scaled PageRank
 		- $\widetilde N_{ij}:=sN_{ij}+\frac{1-s}n$
@@ -396,7 +389,7 @@
 	- Perron's theorem
 		- $\widetilde N$ has a real eigenvalue $c\gt 0$ s.t. $c\gt |c'|$ for any other eigenvalue $c'$
 		- there is an eigenvector $y$ with positive real coordinates corresponding to the largest eigenvalue $c$ and it is unique up to multiplication by a constant
-		- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $x\to\infty$
+		- if $c=1$, then for any vector $x_0\neq 0$ with non-negative coordinates, the sequence of vectors $x_{i+1}=\widetilde N^k x_i$ converges to a vector in the direction of $y$ as $k\to\infty$
 			- *power iteration*
 	- the web graph usually does not meet the conditions → we cannot use power iteration to find $p$
 		- let's analyze PageRank using a Markov chain
@@ -421,11 +414,11 @@
 - themed communities
 	- focused crawling: crawl web pages of a specific topic
 		- follow links and use learning/classification to determine whether a page is on topic
-	- given a finite set $S$ of entities of the same type, a themed community is a pair $C=(T,G)$ where $T$ is the community theme and $G\subseteq S$ is the set of entities in $S$ that share the theme $S$
+	- given a finite set $S$ of entities of the same type, a themed community is a pair $C=(T,G)$ where $T$ is the community theme and $G\subseteq S$ is the set of entities in $S$ that share the theme $T$
 		- a theme defines a community
 		- a theme can be defined arbitrarily
 		- an entity $s\in S$ can be in any number of communities
-		- the endities in $S$ are of the same type (e.g., people and organizations cannot be in the same community)
+		- the entities in $S$ are of the same type (e.g., people and organizations cannot be in the same community)
 	- communities can form a hierarchical structure
 	- objective: discover the hidden communities (themes + members)
 		- theme is usually represented by a set of keywords
@@ -453,7 +446,7 @@
 	- algorithm
 		1. build a link graph
 			- parse documents, identify named entities contained in sentences
-			- link pairs of entities occuring in the same sentence
+			- link pairs of entities occurring in the same sentence
 				- the keywords in the sentence are attached to the pairs
 		2. find all triangles
 			- a triangle consists of three entities bound together; it's the basic building block of communities
@@ -481,7 +474,8 @@
 		- community structure
 - small-world effect
 	- Milgram experiment, 1960s
-		- 300 participants sending letters to people they know on a first-name basis
+		- random people (300 participants) from Nebraska were asked to send a letter (via intermediaries) to a stock-broker in Boston
+		- they were only allowed to send letters to people they knew on a first-name basis
 		- median path length of the paths that succeeded in reaching the target person was 6
 	- social networks tend to be characterized by very short paths between randomly chosen pairs of people
 - networks models (from the least to most random)
@@ -492,7 +486,7 @@
 - transitivity or clustering
 	- in real-world network, there is a high probability of finding cliques (everyone knows everyone)
 - power-law degree distributions
-	- degree distribution … probability distribution fo the degrees of the nodes (~ a histogram of node degrees)
+	- degree distribution … probability distribution of the degrees of the nodes (~ a histogram of node degrees)
 	- random graphs have homogeneous (binomial/Poisson) degree distribution × real-world graphs have heterogeneous (power-law) degree distribution
 	- scale-free networks (Barabasi and Albert, 1999)
 		- networks whose degree distribution follows a power law
@@ -549,7 +543,7 @@
 			- groups of densely interconnected vertices (with sparser connections between these groups)
 	- challenges
 		- number of communities is unknown and has to be determined
-		- communities are heterogenenous in terms of size and density
+		- communities are heterogeneous in terms of size and density
 - community detection has two main lines of research
 	1. graph partitioning
 		- origin: computer science
@@ -596,14 +590,14 @@
 		- we can use modularity as a criterion (choose the partition with the highest modularity)
 		- modularity $Q=\frac{1}{2m}\sum_{ij}(A_{ij}-\frac{d_id_j}{2m})\delta(c_i,c_j)$
 			- $d_i$ … degree of $i$
-			- $\frac{d_id_j}{2m}$ … expected number of edges betwen $i,j$
+			- $\frac{d_id_j}{2m}$ … expected number of edges between $i,j$
 			- $A$ … adjacency matrix
 			- $c_i$ … group where $i$ belongs
 			- $\delta$ … Kronecker delta (1 if $c_i=c_j$ else 0)
 		- $Q\in[-1,1]$
 			- should be $\geq 0.3$ for meaningful communities
 - Louvain algorithm, Leiden algorithm
-	- greedy optimization method for agglomerative hirarchical modularity optimization
+	- greedy optimization method for agglomerative hierarchical modularity optimization
 	- two phases (are repeated iteratively)
 		1. look for local optima by maximizing modularity locally
 			- each node is its own community
@@ -611,7 +605,7 @@
 				- select an isolated node
 				- try to move it from its community to a neighboring community (check if $Q$ improved)
 		2. aggregate nodes belonging to the same community (each community is then represented as a single node)
-	- low computationa costs: $O(n\log n)$
+	- low computational costs: $O(n\log n)$
 	- disadvantages
 		- results are order-sensitive
 		- moving individual nodes may lead to the communities being divided (if the node somehow connects the community)
@@ -622,7 +616,7 @@
 		- adds an intermediate phase (between the local optimization and the aggregation): refinement of the partition
 		- leads to better results but takes longer time (can be parallelized though)
 - community detection techniques
-	- node-centric – each node in a group satisfies cetrain properties
+	- node-centric – each node in a group satisfies certain properties
 	- group-centric – the group has to satisfy certain properties
 	- network-centric – partition the whole network into several disjoint sets
 	- hierarchy-centric – construct a hierarchical structure of communities
@@ -675,7 +669,7 @@
 	- the whole group needs to satisfy a particular condition (like density)
 	- a subgraph $G_s$ is a $\gamma$-dense quasi-clique if $|E_s|\geq\gamma\cdot\binom{|V_s|}{2}$
 	- we can apply the strategy we used for cliques
-		- local search: sample a subgraph, find a maximu $\gamma$-dense quasi-clique
+		- local search: sample a subgraph, find a maximum $\gamma$-dense quasi-clique
 		- heuristic pruning: remove nodes with degree less than the average degree … $\gamma\cdot(k-1)$
 - network-centric community detection
 	- goal: partition the nodes of a network into disjoint sets
@@ -743,15 +737,15 @@
 		- does not account for the total number of connections (two popular individuals may share a lot of contacts by chance)
 	- Jaccard coefficient … $\frac{|N_i\cap N_j|}{|N_i\cup N_j|}$
 		- every neighbor is equally important (but what if we only share some celebrities and don't have any mutual friends?)
-	- Adamic-Adar measure … $\sum_k\frac1{\log \lceil S_k\rceil}$ for $k\in S_i\cap S_j$
+	- Adamic-Adar measure … $\sum_k\frac1{\log |N_k|}$ for $k\in N_i\cap N_j$
 		- weighted
-		- $S_x$ … neighbor set of node $x$
 - the Katz measure
 	- neighborhood-based measures are not effective when the number of neighbors is small
 	- idea: let's also consider indirect connectivity (not only direct neighbors)
 	- Katz measure … $\mathrm{Katz}(i,j)=\sum_{t=1}^\infty \beta^t n_{ij}^{(t)}$
 		- $\beta\lt 1$ … discount factor (parameter)
 		- $n_{ij}^{(t)}$ … number of walks of length $t$ between $i,j$
+		- $\mathrm{Katz}(i,j)$ converges for small $\beta$
 	- $K=\sum_{t=1}^\infty(\beta A)^t=(I-\beta A)^{-1}-I$
 		- pairwise Katz coefficient matrix
 	- Katz centrality … sum of Katz coefficients of node $i$
