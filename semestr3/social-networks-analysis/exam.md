@@ -154,7 +154,7 @@
 		- $x$ … number of active friends
 	- likelihood of activation at time $t$ is $\prod_a p(a)^{Y_{a,t}}(1-p(a))^{N_{a,t}}$
 		- $Y_{a,t}$ is the number of nodes with $a$ active friends that became active at time point $t$
-		- $N_{a,t}$ is the number of nodes with $„$ active friends that stayed inactive at time $t$
+		- $N_{a,t}$ is the number of nodes with $a$ active friends that stayed inactive at time $t$
 	- we get the likelihood of the whole sequence if we multiply the likelihoods of all steps
 	- we can find parameters $\alpha,\beta$ that maximize the likelihood
 		- $\alpha$ measures the correlation between the nodes
