@@ -32,7 +32,7 @@ Master of Computer Science – Artificial Intelligence ([some notes are in Engli
 ### 2026/2027
 
 - [Social Network Analysis (online test)](semestr3/social-networks-analysis/online-test.md)
-- Social Network Analysis (exam)
+- [Social Network Analysis (exam)](semestr3/social-networks-analysis/exam.md)
 - Umělá inteligence 1
 - Constraint Programming
 - Základy složitosti a vyčíslitelnosti
